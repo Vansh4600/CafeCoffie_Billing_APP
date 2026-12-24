@@ -232,8 +232,12 @@ class CoffeeApp(tk.Tk):
 
         receipts_dir = Path(__file__).with_name("receipts")
         receipts_dir.mkdir(exist_ok=True)
-        timestamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        timestamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         receipt_path = receipts_dir / f"receipt-{timestamp}.txt"
+        counter = 1
+        while receipt_path.exists():
+            receipt_path = receipts_dir / f"receipt-{timestamp}-{counter}.txt"
+            counter += 1
         receipt_path.write_text(self._receipt_text(), encoding="utf-8")
         self.status.set(f"Receipt saved to receipts/{receipt_path.name}.")
         messagebox.showinfo("Receipt Saved", f"Receipt saved successfully:\n{receipt_path}")
