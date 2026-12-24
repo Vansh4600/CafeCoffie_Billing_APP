@@ -41,7 +41,7 @@ export default function OrderHistoryModal({ orders, onClose, onViewReceipt }) {
                 <div className="history-left">
                   <div className="order-id-badge">
                     <strong>{order.orderId}</strong>
-                    <span className="order-time">{new Date(order.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span className="order-time">{new Date(order.date).toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' })} · {new Date(order.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                   </div>
                   <div className="order-cust-info">
                     <span><User size={13} /> {order.customerName}</span>

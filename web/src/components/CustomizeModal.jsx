@@ -28,6 +28,7 @@ export default function CustomizeModal({ item, onClose, onAddToCart }) {
       itemId: item.id,
       name: item.name,
       basePrice: item.price,
+      customizable: item.customizable !== false,
       size: selectedSize,
       milk: selectedMilk,
       sweetness: selectedSweetness,

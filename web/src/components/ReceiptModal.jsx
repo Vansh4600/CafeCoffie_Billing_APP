@@ -1,6 +1,7 @@
 import React from "react";
 import { Printer, Download, CheckCircle, Coffee, X } from "lucide-react";
 import confetti from "canvas-confetti";
+import { buildReceiptText, formatItemSpecs } from "../utils/receipt";
 
 export default function ReceiptModal({ orderData, onClose, onNewOrder }) {
   React.useEffect(() => {
@@ -18,35 +19,7 @@ export default function ReceiptModal({ orderData, onClose, onNewOrder }) {
   };
 
   const handleDownloadTxt = () => {
-    const text = `
-========================================
-           BREW DESK COFFEE             
-       123 Coffee Lane, Silicon City     
-           GSTIN: 29ABCDE1234F1Z5        
-========================================
-Order ID   : ${orderData.orderId}
-Date       : ${new Date(orderData.date).toLocaleString('en-IN')}
-Customer   : ${orderData.customerName}
-Order Type : ${orderData.orderType}
-Payment    : ${orderData.paymentMethod}
-----------------------------------------
-QTY  ITEM                         PRICE
-----------------------------------------
-${orderData.cart
-  .map(
-    (item) =>
-      `${item.quantity.toString().padEnd(3)} ${item.name.slice(0, 24).padEnd(25)} ₹${item.totalPrice}\n   └ ${item.size.name}, ${item.milk.name}`
-  )
-  .join("\n")}
-----------------------------------------
-Subtotal   : ₹${orderData.subtotal.toFixed(2)}
-${orderData.discount > 0 ? `Discount   : -₹${orderData.discount.toFixed(2)}\n` : ''}GST Tax(5%): ₹${orderData.tax.toFixed(2)}
-========================================
-TOTAL PAID : ₹${orderData.grandTotal.toFixed(2)}
-========================================
-        Thank you for visiting!         
-         Have a wonderful day ☕         
-`;
+    const text = buildReceiptText(orderData);
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -116,9 +89,11 @@ TOTAL PAID : ₹${orderData.grandTotal.toFixed(2)}
                     <div className="item-main-row">
                       <span>{item.quantity}x {item.name}</span>
                     </div>
-                    <div className="item-sub-spec">
-                      {item.size.name} • {item.milk.name}
-                    </div>
+                    {formatItemSpecs(item) && (
+                      <div className="item-sub-spec">
+                        {formatItemSpecs(item)}
+                      </div>
+                    )}
                   </td>
                   <td className="amount-cell">₹{item.totalPrice}</td>
                 </tr>

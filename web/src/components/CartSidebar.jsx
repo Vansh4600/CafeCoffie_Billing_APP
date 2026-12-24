@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { PROMO_CODES } from "../data/menuData";
+import { calculateTotals } from "../utils/pricing";
+import { formatItemSpecs } from "../utils/receipt";
 import { ShoppingBag, Trash2, Plus, Minus, CreditCard, QrCode, Banknote, Tag, Check, ArrowRight } from "lucide-react";
 
 export default function CartSidebar({
@@ -17,20 +19,8 @@ export default function CartSidebar({
   const [promoError, setPromoError] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("UPI");
 
-  const subtotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
-
-  let discount = 0;
-  if (appliedPromo) {
-    if (appliedPromo.type === "percent") {
-      discount = (subtotal * appliedPromo.value) / 100;
-    } else if (appliedPromo.type === "flat") {
-      discount = appliedPromo.value;
-    }
-  }
-
-  const taxableAmount = Math.max(0, subtotal - discount);
-  const tax = taxableAmount * 0.05; // 5% GST
-  const grandTotal = taxableAmount + tax;
+  const rawSubtotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+  const { subtotal, discount, tax, grandTotal } = calculateTotals(rawSubtotal, appliedPromo);
 
   const handleApplyPromo = () => {
     const code = promoInput.trim().toUpperCase();
@@ -64,6 +54,14 @@ export default function CartSidebar({
       grandTotal,
       paymentMethod,
     });
+    // Reset all checkout state so the next order starts clean.
+    setOrderType("Dine-In");
+    setCustomerName("");
+    setCustomerPhone("");
+    setPromoInput("");
+    setAppliedPromo(null);
+    setPromoError("");
+    setPaymentMethod("UPI");
   };
 
   return (
@@ -119,19 +117,9 @@ export default function CartSidebar({
               <div className="cart-item-top">
                 <div className="item-details">
                   <h4 className="cart-item-name">{item.name}</h4>
-                  <div className="cart-item-specs">
-                    <span>{item.size.name}</span>
-                    {item.milk.id !== "none" && <span> • {item.milk.name}</span>}
-                    {item.sweetness && <span> • {item.sweetness}</span>}
-                  </div>
-                  {item.addons && item.addons.length > 0 && (
-                    <div className="addons-tags">
-                      {item.addons.map((a) => (
-                        <span key={a.id} className="addon-tag">+ {a.name}</span>
-                      ))}
-                    </div>
+                  {formatItemSpecs(item) && (
+                    <div className="cart-item-specs">{formatItemSpecs(item)}</div>
                   )}
-                  {item.note && <div className="note-tag">Note: {item.note}</div>}
                 </div>
                 <button className="remove-item-btn" onClick={() => removeItem(item.id)}>
                   ✕
